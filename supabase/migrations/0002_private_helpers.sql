@@ -1,0 +1,2 @@
+-- Applied: moved helper functions into a non-exposed "private" schema, fixed RLS initplan,
+-- added member email column. See Supabase migration history for exact statements.
