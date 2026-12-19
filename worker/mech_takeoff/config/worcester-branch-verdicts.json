@@ -1,0 +1,277 @@
+{
+ "M04.01A:H:495:507:857:925": {
+  "duct": true,
+  "note": "8ø EA runout to EG-4 (label 8ø EA at it)",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #0"
+ },
+ "M04.01A:H:736:745:715:752": {
+  "duct": false,
+  "note": "flange strip at unit",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #1"
+ },
+ "M04.01A:V:2373:2387:586:624": {
+  "duct": false,
+  "note": "unit casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #2"
+ },
+ "M04.01B:H:485:496:1798:1847": {
+  "duct": false,
+  "note": "unit connection",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #3"
+ },
+ "M04.01B:H:722:734:858:969": {
+  "duct": true,
+  "note": "8ø EA runout between two EG-4 grilles (label 8ø EA)",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #4"
+ },
+ "M04.01B:H:996:1017:1048:1130": {
+  "duct": false,
+  "note": "gap between ducts",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #5"
+ },
+ "M04.01B:H:1107:1125:1380:1428": {
+  "duct": false,
+  "note": "junction across elbows",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #6"
+ },
+ "M04.01B:H:1107:1125:1450:1550": {
+  "duct": false,
+  "note": "gap between ducts",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #7"
+ },
+ "M04.01B:V:586:600:427:466": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #8"
+ },
+ "M04.01D:H:323:332:1174:1212": {
+  "duct": false,
+  "note": "unit connection",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #9"
+ },
+ "M04.01D:H:1307:1327:1036:1095": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #10"
+ },
+ "M04.02A:H:566:575:771:836": {
+  "duct": true,
+  "note": "6ø OA run with volume damper",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #11"
+ },
+ "M04.02A:H:716:731:1794:1891": {
+  "duct": true,
+  "note": "EA branch with fire/smoke damper beside 24x14 EA",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #12"
+ },
+ "M04.02A:H:754:762:1695:1735": {
+  "duct": false,
+  "note": "strip",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #13"
+ },
+ "M04.02A:H:756:762:1279:1551": {
+  "duct": false,
+  "note": "gap between ducts",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #14"
+ },
+ "M04.02A:H:756:762:1626:1689": {
+  "duct": false,
+  "note": "strip",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #15"
+ },
+ "M04.02A:V:877:891:469:508": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #16"
+ },
+ "M04.02A:V:927:936:469:508": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #17"
+ },
+ "M04.02A:V:1181:1198:472:510": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #18"
+ },
+ "M04.02A:V:1233:1242:472:511": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #19"
+ },
+ "M04.02A:V:1980:1993:624:684": {
+  "duct": true,
+  "note": "10ø RA vertical runout",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #20"
+ },
+ "M04.02A:V:2269:2284:694:733": {
+  "duct": false,
+  "note": "unit casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #21"
+ },
+ "M04.02A:V:2325:2340:694:733": {
+  "duct": false,
+  "note": "unit casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #22"
+ },
+ "M04.02A:V:2367:2382:470:509": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #23"
+ },
+ "M04.02A:V:2418:2427:470:508": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #24"
+ },
+ "M04.02B:H:709:718:1932:1970": {
+  "duct": false,
+  "note": "unit connection",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #25"
+ },
+ "M04.02B:H:981:996:915:986": {
+  "duct": true,
+  "note": "8ø EA run into round drop",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #26"
+ },
+ "M04.02B:H:996:1014:1211:1302": {
+  "duct": true,
+  "note": "8x8 OA run (label 8x8 OA on it)",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #27"
+ },
+ "M04.02B:H:996:1014:1315:1396": {
+  "duct": true,
+  "note": "8x12 OA run (label 8x12 OA on it)",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #28"
+ },
+ "M04.02B:H:1003:1008:554:608": {
+  "duct": false,
+  "note": "equipment",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #29"
+ },
+ "M04.02B:H:1093:1115:1083:1130": {
+  "duct": false,
+  "note": "unclear - left out",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #30"
+ },
+ "M04.02B:H:1116:1134:1271:1435": {
+  "duct": false,
+  "note": "gap between ducts",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #31"
+ },
+ "M04.02B:V:278:287:659:698": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #32"
+ },
+ "M04.02B:V:377:394:659:698": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #33"
+ },
+ "M04.02B:V:429:438:659:698": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #34"
+ },
+ "M04.02B:V:528:545:659:698": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #35"
+ },
+ "M04.02B:V:529:554:869:949": {
+  "duct": true,
+  "note": "6ø EA run between volume dampers",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #36"
+ },
+ "M04.02B:V:580:589:659:698": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #37"
+ },
+ "M04.02B:V:748:757:687:725": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #38"
+ },
+ "M04.02B:V:1132:1151:1117:1175": {
+  "duct": false,
+  "note": "unit casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #39"
+ },
+ "M04.02B:V:1199:1222:1112:1165": {
+  "duct": false,
+  "note": "gap",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #40"
+ },
+ "M04.02B:V:1236:1244:1171:1605": {
+  "duct": false,
+  "note": "linear slot run",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #41"
+ },
+ "M04.02B:V:1488:1512:801:882": {
+  "duct": false,
+  "note": "riser box",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #42"
+ },
+ "M04.02D:H:694:703:1291:1350": {
+  "duct": true,
+  "note": "6ø EA runout from grille (label 6ø EA)",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #43"
+ },
+ "M04.02D:H:1006:1018:1462:1632": {
+  "duct": false,
+  "note": "gap/wall line",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #44"
+ },
+ "M04.02D:H:1018:1033:1324:1360": {
+  "duct": false,
+  "note": "unclear - left out",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #45"
+ },
+ "M04.02D:V:1296:1315:921:967": {
+  "duct": true,
+  "note": "8ø OA runout into VAV-204",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #46"
+ },
+ "M04.02D:V:1352:1365:663:784": {
+  "duct": false,
+  "note": "unclear - left out",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #47"
+ },
+ "M04.02D:V:1352:1365:800:838": {
+  "duct": true,
+  "note": "duct run off elbow below RL-5",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #48"
+ },
+ "M04.02D:V:1402:1409:244:480": {
+  "duct": false,
+  "note": "linear slot run",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #49"
+ },
+ "M04.02D:V:1483:1497:879:918": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #50"
+ },
+ "M04.02D:V:2012:2017:300:480": {
+  "duct": false,
+  "note": "wall/grid line",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #51"
+ },
+ "M04.02D:V:2119:2128:1107:1145": {
+  "duct": false,
+  "note": "FC casing",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #52"
+ },
+ "M04.03A:H:694:699:1560:1890": {
+  "duct": false,
+  "note": "DOAS unit outline",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #53"
+ },
+ "M04.03A:H:829:834:1560:1890": {
+  "duct": false,
+  "note": "DOAS unit outline",
+  "reviewed": "2026-12-16 visual review of crop out/bc-*.png #54"
+ }
+}

@@ -10,6 +10,7 @@ import { queryClient } from "@/lib/queryClient";
 import { parseLines, money } from "@/lib/calc";
 import { SCALE_PRESETS, COLORS, parseFeet, measure, kindForUnit, mergeIntoLines, polyLen, detectSheet, scaleName } from "@/lib/takeoff";
 import { Empty, Loading, RecordDialog, type Field } from "@/components/common";
+import { AutoTakeoffPanel } from "@/components/auto-takeoff";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
@@ -364,6 +365,8 @@ export default function Takeoff() {
                   <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => deleteFile(f)} aria-label="Delete plan"><Trash2 className="h-3.5 w-3.5" /></Button>
                 </li>))}</ul>)}
           </div>
+
+          <AutoTakeoffPanel estimateId={estimateId} files={files} fileId={fileId} />
 
           <div className="rounded-lg border bg-card flex flex-col min-h-0 flex-1">
             <div className="px-3 py-2 border-b flex items-center justify-between"><span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Takeoff items</span><span className="text-xs text-muted-foreground">{items.length}</span></div>

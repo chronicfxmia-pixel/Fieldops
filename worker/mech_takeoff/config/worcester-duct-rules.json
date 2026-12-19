@@ -1,0 +1,141 @@
+{
+ "_source": "Spec 23 31 13 Metal Ducts (Project Manual Vol 2) - 2.x materials p.~838, 3.13 Duct Schedule p.846-847; Addendum 4 Q4.9-4.11",
+ "material": {
+  "default": "galvanized G90 (ASTM A653)",
+  "cite": "23 31 13 2.x 'Galvanized Coating Designation: G90'"
+ },
+ "min_gauge": {
+  "value": 24,
+  "cite": "23 31 13 3.13.A: not less than 24-gauge; 26 gauge not acceptable"
+ },
+ "pressure_class": [
+  {
+   "systems": [
+    "OA"
+   ],
+   "in_wg": 6,
+   "cite": "3.13.B.9 table: ductwork between outdoor intake/discharge and terminal unit = 6 in wg, seal class A"
+  },
+  {
+   "systems": [
+    "EA"
+   ],
+   "in_wg": 6,
+   "cite": "3.13.B.9 (exhaust to outdoor discharge) - ASSUMED whole EA run is 6 in; grille-to-EVAV legs are really 2 in"
+  },
+  {
+   "systems": [
+    "SA",
+    "RA",
+    "TA"
+   ],
+   "in_wg": 2,
+   "cite": "3.13.B.9: ductwork between terminal unit and space = 2 in wg"
+  }
+ ],
+ "_gauge_note": "Spec gives only a 24 ga minimum and lets 24 ga be used everywhere 'with reinforcement appropriate to the pressure class' (3.13.A.3). The width bands below are a common SMACNA-style ESTIMATING table, not read from this spec - edit to your shop standard.",
+ "gauge_by_width": {
+  "2": [
+   [
+    30,
+    24
+   ],
+   [
+    54,
+    22
+   ],
+   [
+    84,
+    20
+   ],
+   [
+    999,
+    18
+   ]
+  ],
+  "6": [
+   [
+    24,
+    24
+   ],
+   [
+    42,
+    22
+   ],
+   [
+    60,
+    20
+   ],
+   [
+    999,
+    18
+   ]
+  ]
+ },
+ "lb_per_sf": {
+  "26": 0.906,
+  "24": 1.156,
+  "22": 1.406,
+  "20": 1.656,
+  "18": 2.156,
+  "16": 2.656
+ },
+ "special": [
+  {
+   "rule": "ducts exposed to weather: Type 316 stainless",
+   "cite": "23 31 13 3.x"
+  },
+  {
+   "rule": "first 10 ft of shower exhaust from grille: aluminum",
+   "cite": "3.13.B.8"
+  },
+  {
+   "rule": "FCU supply and return + transfer ducts lined; double-wall perforated or closed-cell elastomeric allowed",
+   "cite": "3.13.B.4, Addendum 4 Q4.10"
+  },
+  {
+   "rule": "exposed conditioned outside-air ducts internally lined",
+   "cite": "Addendum 4 Q4.11"
+  },
+  {
+   "rule": "kitchen exhaust per 23 35 33 listed duct - not sheet metal takeoff",
+   "cite": "3.13.B.3, Addendum 7"
+  }
+ ],
+ "insulation": {
+  "_source": "Spec 23 07 13 Duct Insulation 3.10 Duct Insulation Schedule, General (Vol 2 p568-569) + 3.11 Indoor schedule; 23 31 13 3.13.B.4; Addendum 4 Q4.10-4.11",
+  "systems": {
+   "OA": {
+    "treat": "insulate",
+    "what": "2\" mineral-fiber blanket R-6 (or 1\" elastomeric / polyolefin)",
+    "conf": "HIGH",
+    "cite": "23 07 13 3.10.A.1-2 indoor supply and outdoor air; 3.11 outdoor-air duct"
+   },
+   "SA": {
+    "treat": "insulate-or-line",
+    "what": "VAV/DOAS supply: 2\" blanket R-6 wrap. FCU supply: lined instead (double-wall perf. or closed-cell elastomeric) - not wrapped",
+    "conf": "MEDIUM",
+    "cite": "23 07 13 3.10.A.1; 23 31 13 3.13.B.4.a; 3.10.B.2 lined duct not insulated; Addendum 4 Q4.10"
+   },
+   "RA": {
+    "treat": "only-if-unconditioned",
+    "what": "insulate only where it runs in unconditioned space; FCU return is lined",
+    "conf": "LOW",
+    "cite": "23 07 13 3.10.A.3-4; 23 31 13 3.13.B.4.a"
+   },
+   "EA": {
+    "treat": "partial",
+    "what": "insulate only from the isolation damper to the wall/roof penetration",
+    "conf": "LOW",
+    "cite": "23 07 13 3.10.A.9-10"
+   }
+  },
+  "not_insulated": [
+   "flexible ducts (factory insulated)",
+   "lined metal ducts",
+   "factory-insulated plenums and casings",
+   "flexible connectors"
+  ],
+  "exposed_oa": "exposed conditioned outside-air ducts are internally lined (Addendum 4 Q4.11)"
+ }
+}
