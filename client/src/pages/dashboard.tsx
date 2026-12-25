@@ -75,17 +75,17 @@ export default function Dashboard() {
 
   if (!projects.length)
     return (<><PageHeader title="Command center" subtitle={dateStr} />
-      <Empty title="No projects yet" body="Add your first job, or turn a won estimate into a project. Everything here fills in automatically from there." action={<Link href="/projects"><Button data-testid="button-first-project">Add a project</Button></Link>} /></>);
+      <Empty title="No projects yet" body="Add your first project, or turn a won estimate into a project. Everything here fills in automatically from there." action={<Link href="/projects"><Button data-testid="button-first-project">Add a project</Button></Link>} /></>);
 
   return (
     <>
-      <PageHeader title="Command center" subtitle={`${dateStr} · ${active.length} active jobs`} />
+      <PageHeader title="Command center" subtitle={`${dateStr} · ${active.length} active project${active.length === 1 ? "" : "s"}`} />
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
         <Kpi label="Backlog" value={money(backlog, true)} hint="Contract left to perform" />
         <Kpi label="Billed to date" value={money(billed, true)} hint={`of ${money(revised, true)} contract`} />
         {budgeted.length === 0
           ? <Kpi label="Projected profit" value="—" hint="Add a budget to see profit" tone="warn" />
-          : <Kpi label="Projected profit" value={money(profit, true)} hint={`${pct(profit / (budgetedRevised || 1), 1)} margin${noBudget ? ` · ${noBudget} job${noBudget > 1 ? "s" : ""} without budget` : ""}`} tone={profit / (budgetedRevised || 1) < 0.1 ? "warn" : "good"} />}
+          : <Kpi label="Projected profit" value={money(profit, true)} hint={`${pct(profit / (budgetedRevised || 1), 1)} margin${noBudget ? ` · ${noBudget} project${noBudget > 1 ? "s" : ""} without budget` : ""}`} tone={profit / (budgetedRevised || 1) < 0.1 ? "warn" : "good"} />}
         <Kpi label="Overdue items" value={String(overdue.length)} hint={`${soon.length} due this week`} tone={overdue.length ? "bad" : "good"} />
         <Kpi label="Emails to handle" value={String(newMail.length)} hint={`${urgentMail.length} urgent`} tone={urgentMail.length ? "bad" : undefined} />
       </div>
@@ -124,16 +124,16 @@ export default function Dashboard() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="text-xs text-muted-foreground mt-2">If billed trails earned, you're carrying the job with your own cash.</p>
+          <p className="text-xs text-muted-foreground mt-2">If billed trails earned, you're carrying the project with your own cash.</p>
         </section>
       </div>
 
       <section className="rounded-lg border bg-card overflow-hidden mb-6">
-        <div className="px-4 py-3 border-b"><h2 className="font-semibold text-sm">Job health</h2></div>
+        <div className="px-4 py-3 border-b"><h2 className="font-semibold text-sm">Project health</h2></div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground"><tr>
-              {["Job", "Status", "% complete", "Contract", "Projected margin", "Labor vs plan", "Over/under billed", "Open items"].map((h) => <th key={h} className="text-left font-medium px-4 py-2 whitespace-nowrap">{h}</th>)}
+              {["Project", "Status", "% complete", "Contract", "Projected margin", "Labor vs plan", "Over/under billed", "Open items"].map((h) => <th key={h} className="text-left font-medium px-4 py-2 whitespace-nowrap">{h}</th>)}
             </tr></thead>
             <tbody className="divide-y">
               {rows.map(({ p, m }) => { const h = health(m); return (

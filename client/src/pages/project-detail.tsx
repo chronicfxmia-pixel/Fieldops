@@ -124,7 +124,7 @@ function BudgetTab({ lines, projectId }: { lines: BudgetLine[]; projectId: numbe
         <p className="text-sm text-muted-foreground">Update cost to date, hours and % complete each week. Forecasts and alerts update automatically.</p>
         <Button size="sm" onClick={() => setAdd(true)} data-testid="button-add-budget"><Plus className="h-4 w-4 mr-1" />Add cost code</Button>
       </div>
-      {lines.length === 0 ? <Empty title="No budget yet" body="Add cost codes, or create this job from a won estimate to build the budget automatically." /> : (
+      {lines.length === 0 ? <Empty title="No budget yet" body="Add cost codes, or create this project from a won estimate to build the budget automatically." /> : (
       <div className="rounded-lg border overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground"><tr>{["Code", "Description", "Budget", "Cost to date", "Budget hrs", "Actual hrs", "% done", "Forecast", "Variance", ""].map((h) => <th key={h} className="text-left font-medium px-3 py-2 whitespace-nowrap">{h}</th>)}</tr></thead>

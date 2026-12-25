@@ -4,7 +4,7 @@ import { Printer, Users } from "lucide-react";
 import { useAll, useList } from "@/lib/data";
 import { today, fmtDate } from "@/lib/calc";
 import { printDoc } from "@/lib/print";
-import { activitiesOf, crewByWeek, lookahead, risks, isLate, weekStart, addDays, type Activity } from "@/lib/schedule";
+import { activitiesOf, crewByWeek, lookahead, lookaheadStart, risks, isLate, addDays, type Activity } from "@/lib/schedule";
 import { statusTags, lookaheadHtml } from "./project-schedule";
 import { PageHeader, Empty, Loading, Kpi } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ export default function SchedulePage() {
   const late = acts.filter((a) => isLate(a, t));
   const la = lookahead(acts, t, 3);
   const saveCap = (v: string) => { const n = Math.max(0, Number(v) || 0); setCap(n); try { localStorage.setItem(CAP_KEY, String(n)); } catch { /* private mode */ } };
-  const print = () => printDoc("3-WEEK LOOKAHEAD", `All projects · ${fmtDate(weekStart(t))} to ${fmtDate(addDays(weekStart(t), 18))}`,
+  const print = () => printDoc("3-WEEK LOOKAHEAD", `All projects · ${fmtDate(lookaheadStart(t))} to ${fmtDate(addDays(lookaheadStart(t), 18))}`,
     lookaheadHtml(acts, riskOf, t, (a) => { const p = pname(a.projectId); return p ? `${p.number} · ${p.name}` : ""; }));
   const byProject = new Map<number, Activity[]>();
   for (const a of la) byProject.set(a.projectId, [...(byProject.get(a.projectId) ?? []), a]);

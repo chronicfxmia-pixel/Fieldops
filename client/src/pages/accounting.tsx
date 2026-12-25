@@ -49,20 +49,20 @@ export default function Accounting() {
   if (isLoading) return <Loading />;
   return (
     <>
-      <PageHeader title="Accounting" subtitle="Receivables, payables, retainage and job cost across every project" />
+      <PageHeader title="Accounting" subtitle="Receivables, payables, retainage and project cost across every project" />
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
         <Kpi label="Revised contracts" value={money(totals.revised, true)} hint={`${money(totals.pendingCO, true)} COs pending`} />
         <Kpi label="Billed to date" value={money(totals.billed, true)} />
         <Kpi label="Receivable" value={money(totals.ar, true)} hint={`After ${money(totals.retain, true)} retainage`} tone={totals.ar > 0 ? "warn" : undefined} />
         <Kpi label="Payables open" value={money(totals.ap, true)} hint={`+ ${money(totals.committed, true)} on open POs`} />
-        <Kpi label="Projected profit" value={totals.budgetedRevised ? money(totals.profit, true) : "—"} hint={totals.budgetedRevised ? `${pct(totals.profit / totals.budgetedRevised, 1)} margin on budgeted jobs` : "Add a budget to see profit"} tone={!totals.budgetedRevised ? "warn" : totals.profit < 0 ? "bad" : "good"} />
+        <Kpi label="Projected profit" value={totals.budgetedRevised ? money(totals.profit, true) : "—"} hint={totals.budgetedRevised ? `${pct(totals.profit / totals.budgetedRevised, 1)} margin on budgeted projects` : "Add a budget to see profit"} tone={!totals.budgetedRevised ? "warn" : totals.profit < 0 ? "bad" : "good"} />
       </div>
       <Tabs defaultValue="receivables">
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="receivables" data-testid="atab-receivables">Receivables</TabsTrigger>
           <TabsTrigger value="payables" data-testid="atab-payables">Payables{overdueBills.length > 0 && <span className="ml-1.5 text-xs text-destructive">{overdueBills.length} late</span>}</TabsTrigger>
           <TabsTrigger value="payapps" data-testid="atab-payapps">Pay apps</TabsTrigger>
-          <TabsTrigger value="jobcost" data-testid="atab-jobcost">Job cost</TabsTrigger>
+          <TabsTrigger value="jobcost" data-testid="atab-jobcost">Project cost</TabsTrigger>
           <TabsTrigger value="retainage" data-testid="atab-retainage">Retainage &amp; waivers</TabsTrigger>
         </TabsList>
 

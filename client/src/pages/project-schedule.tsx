@@ -6,7 +6,7 @@ import { today, fmtDate } from "@/lib/calc";
 import { printDoc, esc } from "@/lib/print";
 import {
   ACTIVITY_KIND, activitiesOf, toActivity, reschedule, moveTo, addDays, daysBetween, weekStart, isDate, isWorkday, workdays, workdayDiff,
-  isLate, isDone, shouldHaveStarted, lookahead, risks, nextCode, badPreds, readGcSchedule, mergeGc, crewByWeek, type Activity, type Risk,
+  isLate, isDone, shouldHaveStarted, lookahead, lookaheadStart, risks, nextCode, badPreds, readGcSchedule, mergeGc, crewByWeek, type Activity, type Risk,
 } from "@/lib/schedule";
 import { RecordDialog, Empty, Tag, type Field } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -44,9 +44,16 @@ export async function saveActivity(recs: ProjectRecord[], projectId: number, id:
     rec = await db.update("project-records", id, { data: { ...old.data, ...data } });
   } else rec = await db.create("project-records", { projectId, kind: ACTIVITY_KIND, data });
   const all = recs.filter((r) => r.kind === ACTIVITY_KIND && r.projectId === projectId && r.id !== rec.id).concat(rec);
-  const n = await pushFollowers(all, rec.id);
+  const shifts = reschedule(all.map(toActivity));
+  const self = shifts.get(rec.id);
+  for (const [rid, d] of shifts) {
+    const r = all.find((x) => x.id === rid)!;
+    // A new activity's baseline is where it lands after its links are applied
+    const base = !id && rid === rec.id ? { baseStart: d.start, baseFinish: d.finish } : {};
+    await db.update("project-records", rid, { data: { ...r.data, ...d, ...base } });
+  }
   await invalidate();
-  return n;
+  return { moved: [...shifts.keys()].filter((k) => k !== rec.id).length, self };
 }
 /** Apply reschedule() to stored records */
 export async function pushFollowers(all: ProjectRecord[], except?: number) {
@@ -64,7 +71,7 @@ export function statusTags(a: Activity, rs: Risk[], t: string, base = true) {
   else if (shouldHaveStarted(a, t)) out.push(<Tag key="s" tone="warn">Not started</Tag>);
   else if (a.pct > 0) out.push(<Tag key="p" tone="info">{a.pct}%</Tag>);
   if (recentlyMoved(a, t)) out.push(<Tag key="m" tone="warn">GC moved {signed(a.moved)}</Tag>);
-  if (base && isDate(a.baseFinish) && a.baseFinish !== a.finish) { const v = workdayDiff(a.baseFinish, a.finish); if (v) out.push(<Tag key="b" tone={v > 0 ? "bad" : "good"}>{signed(v)} vs baseline</Tag>); }
+  if (base && !recentlyMoved(a, t) && isDate(a.baseFinish) && a.baseFinish !== a.finish) { const v = workdayDiff(a.baseFinish, a.finish); if (v) out.push(<Tag key="b" tone={v > 0 ? "bad" : "good"}>{signed(v)} vs baseline</Tag>); }
   rs.forEach((r, i) => out.push(riskTag(r, i)));
   return out;
 }
@@ -96,16 +103,20 @@ export function ScheduleTab({ project }: { project: Project }) {
     const data = { ...rest, name, start, finish, code: String(v.code ?? "").trim(), crew: Number(v.crew || 0), pct: Math.max(0, Math.min(100, Number(v.pct || 0))), src: v.src === "GC" ? "GC" : "Own" };
     const isNew = !edit?.id;
     if (isNew) Object.assign(data, { baseStart: start, baseFinish: finish });
-    const moved = await saveActivity(recs, project.id, edit?.id, data);
+    const { moved, self } = await saveActivity(recs, project.id, edit?.id, data);
     setEdit(null);
     const bad = badPreds({ ...(edit as Activity), ...data } as Activity, acts);
     if (bad.length) return `Saved. Not found: ${bad.join(", ")}. Check the codes in "Starts after".`;
-    return moved ? `Saved. Moved ${moved} activit${moved > 1 ? "ies" : "y"} that wait on this.` : isNew ? "Activity added" : "Saved";
+    const parts = [isNew ? "Activity added" : "Saved"];
+    if (self) parts.push(`Starts ${short(self.start)}, after ${String(v.preds ?? "").split(/[,;]/)[0].trim()} finishes`);
+    if (moved) parts.push(`Moved ${moved} activit${moved > 1 ? "ies" : "y"} that wait on this`);
+    return parts.join(". ") + ".";
   });
   const move = (a: Activity, days: number) => run(async () => {
     const d = moveTo(a, addDays(a.start, days));
-    const moved = await saveActivity(recs, project.id, a.id, d);
-    return `${a.name}: ${short(d.start)} to ${short(d.finish)}${moved ? `. Moved ${moved} that wait on it.` : ""}`;
+    const { moved, self } = await saveActivity(recs, project.id, a.id, d);
+    const f = self ?? d;
+    return `${a.name}: ${short(f.start)} to ${short(f.finish)}${self ? " (kept after what it waits on)" : ""}${moved ? `. Moved ${moved} that wait on it.` : ""}`;
   });
   const duplicate = (a: Activity) => run(async () => {
     const r = recs.find((x) => x.id === a.id)!;
@@ -140,17 +151,17 @@ export function ScheduleTab({ project }: { project: Project }) {
         <Gantt acts={acts} zoom={zoom} today={t} riskOf={riskOf} onOpen={(a) => setEdit(a)} onMove={move} />
         <p className="text-xs text-muted-foreground -mt-2">Your activities are orange, the GC's are gray. On a computer, drag your bars to move them. Tap any bar to edit.</p>
         <div className="rounded-lg border overflow-x-auto"><table className="w-full text-sm">
-          <thead className="bg-muted/50 text-xs text-muted-foreground"><tr>{["Code", "Activity", "Start", "Finish", "Days", "Crew", "Starts after", "Status", ""].map((h) => <th key={h} className="text-left font-medium px-3 py-2 whitespace-nowrap">{h}</th>)}</tr></thead>
+          <thead className="bg-muted/50 text-xs text-muted-foreground"><tr>{[["Code", "hidden md:table-cell"], ["Activity", ""], ["Start", ""], ["Finish", ""], ["Days", "hidden lg:table-cell"], ["Crew", "hidden lg:table-cell"], ["Status", ""], ["", ""]].map(([h, c]) => <th key={h} className={`text-left font-medium px-3 py-2 whitespace-nowrap ${c}`}>{h}</th>)}</tr></thead>
           <tbody className="divide-y">{acts.map((a) => (
             <tr key={a.id} className="hover:bg-muted/30" data-testid={`row-activity-${a.id}`}>
-              <td className="px-3 py-2 text-xs tabular whitespace-nowrap"><span className={`inline-block w-2 h-2 rounded-full mr-1.5 ${a.src === "GC" ? "bg-slate-400" : "bg-primary"}`} />{a.code || "—"}</td>
-              <td className="px-3 py-2 min-w-[200px]"><button className="text-left font-medium hover:underline" onClick={() => setEdit(a)}>{a.name}</button>{a.area && <div className="text-xs text-muted-foreground">{a.area}</div>}</td>
+              <td className="px-3 py-2 text-xs tabular whitespace-nowrap hidden md:table-cell"><span className={`inline-block w-2 h-2 rounded-full mr-1.5 ${a.src === "GC" ? "bg-slate-400" : "bg-primary"}`} />{a.code || "—"}</td>
+              <td className="px-3 py-2 min-w-[170px]"><button className="text-left font-medium hover:underline" onClick={() => setEdit(a)}>{a.name}</button>
+                {(a.area || a.preds || a.code) && <div className="text-xs text-muted-foreground"><span className="md:hidden">{a.code}{(a.area || a.preds) && " · "}</span>{[a.area, a.preds && `after ${a.preds}`].filter(Boolean).join(" · ")}</div>}</td>
               <td className="px-3 py-2 tabular whitespace-nowrap">{fmtDate(a.start)}</td>
               <td className="px-3 py-2 tabular whitespace-nowrap">{fmtDate(a.finish)}</td>
-              <td className="px-3 py-2 tabular">{workdays(a.start, a.finish)}</td>
-              <td className="px-3 py-2 tabular">{a.crew || "—"}</td>
-              <td className="px-3 py-2 text-xs">{a.preds || "—"}</td>
-              <td className="px-3 py-2"><div className="flex flex-wrap gap-1 max-w-[340px]">{statusTags(a, riskOf.get(a.id) ?? [], t)}</div></td>
+              <td className="px-3 py-2 tabular hidden lg:table-cell">{workdays(a.start, a.finish)}</td>
+              <td className="px-3 py-2 tabular hidden lg:table-cell">{a.crew || "—"}</td>
+              <td className="px-3 py-2"><div className="flex flex-wrap gap-1 max-w-[280px]">{statusTags(a, riskOf.get(a.id) ?? [], t)}</div></td>
               <td className="px-3 py-2 whitespace-nowrap text-right">
                 <Button size="icon" variant="ghost" onClick={() => setEdit(a)} aria-label="Edit"><Pencil className="h-4 w-4" /></Button>
                 <Button size="icon" variant="ghost" onClick={() => duplicate(a)} aria-label="Duplicate" disabled={busy}><Copy className="h-4 w-4" /></Button>
@@ -191,8 +202,8 @@ function Gantt({ acts, zoom, today: t, riskOf, onOpen, onMove }: { acts: Activit
   return (
     <div ref={scroller} className="rounded-lg border bg-card overflow-x-auto" data-testid="gantt">
       <div style={{ width: W }} className="min-w-full" >
-        <div className="flex border-b bg-muted/40 text-[11px] text-muted-foreground sticky top-0">
-          <div className={`${left} bg-muted/40 py-1.5 font-medium`}>Activity</div>
+        <div className="flex border-b bg-secondary text-[11px] text-muted-foreground sticky top-0 z-[3]">
+          <div className={`${left} !bg-secondary py-1.5 font-medium flex items-end`}>Activity</div>
           <div className="relative h-10" style={{ width: W }}>
             {days.map((d, i) => {
               const first = i === 0 || d.slice(8) === "01";
@@ -323,9 +334,9 @@ function readHeader(text: string) {
 
 export function lookaheadHtml(acts: Activity[], riskOf: Map<number, Risk[]>, t: string, showProject?: (a: Activity) => string) {
   const list = lookahead(acts, t, 3);
-  const start = weekStart(t);
+  const start = lookaheadStart(t);
   const cols = Array.from({ length: 15 }, (_, i) => addDays(start, Math.floor(i / 5) * 7 + (i % 5)));
-  const crew = crewByWeek(acts, t, 3);
+  const crew = crewByWeek(acts, start, 3);
   const head = `<tr><th rowspan="2">Activity</th><th rowspan="2" class="num">Crew</th>${[0, 1, 2].map((w) => `<th colspan="5" class="wk">Week of ${short(addDays(start, w * 7))}</th>`).join("")}<th rowspan="2">Waits on / notes</th></tr>
     <tr>${cols.map((d) => `<th class="dy${d === t ? " td" : ""}">${"MTWTF"[(new Date(d + "T12:00:00").getDay() + 6) % 7]}<br>${Number(d.slice(8))}</th>`).join("")}</tr>`;
   const rows = list.map((a) => {
@@ -341,5 +352,5 @@ export function lookaheadHtml(acts: Activity[], riskOf: Map<number, Risk[]>, t: 
     <tfoot><tr><td><b>Peak crew</b></td><td></td>${crew.map((w) => `<td colspan="5" class="num"><b>${w.total || "—"}</b></td>`).join("")}<td></td></tr></tfoot></table>`;
 }
 function printLookahead(p: Project, acts: Activity[], riskOf: Map<number, Risk[]>, t: string) {
-  printDoc("3-WEEK LOOKAHEAD", `${p.number} · ${p.name} · ${fmtDate(weekStart(t))} to ${fmtDate(addDays(weekStart(t), 18))}`, lookaheadHtml(acts, riskOf, t));
+  printDoc("3-WEEK LOOKAHEAD", `${p.number} · ${p.name} · ${fmtDate(lookaheadStart(t))} to ${fmtDate(addDays(lookaheadStart(t), 18))}`, lookaheadHtml(acts, riskOf, t));
 }

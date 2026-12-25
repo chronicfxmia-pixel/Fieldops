@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
 export const PROJECT_FIELDS: Field[] = [
-  { name: "number", label: "Job number", half: true },
+  { name: "number", label: "Project number", half: true },
   { name: "status", label: "Status", type: "select", options: ["Bidding", "Active", "Closeout", "Complete"], half: true },
   { name: "name", label: "Project name" },
   { name: "client", label: "General contractor / owner", half: true },
@@ -35,9 +35,9 @@ export default function Projects() {
   const sorted = [...projects].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
   return (
     <>
-      <PageHeader title="Projects" subtitle="Every job, its money and its paperwork in one place"
+      <PageHeader title="Projects" subtitle="Every project, its money and its paperwork in one place"
         actions={<Button onClick={() => setOpen(true)} data-testid="button-new-project"><Plus className="h-4 w-4 mr-1" />New project</Button>} />
-      {projects.length === 0 ? <Empty title="No projects yet" body="Add a job to start tracking budget, RFIs, submittals, change orders and billing." /> : (
+      {projects.length === 0 ? <Empty title="No projects yet" body="Add a project to start tracking budget, RFIs, submittals, change orders and billing." /> : (
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {sorted.map((p) => { const m = projectMetrics(p, lines, items, apps); const h = health(m); return (
             <Link key={p.id} href={`/projects/${p.id}`} className="rounded-lg border bg-card p-4 hover-elevate block min-w-0" data-testid={`card-project-${p.id}`}>
@@ -51,7 +51,7 @@ export default function Projects() {
                 <div><div className="text-muted-foreground">Contract</div><div className="font-medium tabular text-sm">{money(m.revised, true)}</div></div>
                 <div><div className="text-muted-foreground">Margin</div><div className="font-medium tabular text-sm">{marginText(m)}</div></div>
               </div>
-              {p.sample === 1 && <div className="text-xs text-muted-foreground mt-3">Sample job</div>}
+              {p.sample === 1 && <div className="text-xs text-muted-foreground mt-3">Sample project</div>}
             </Link>); })}
         </div>
       )}

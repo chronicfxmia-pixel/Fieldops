@@ -122,11 +122,15 @@ export function badPreds(a: Activity, acts: Activity[]) {
 /* ---------- Status ---------- */
 
 export const isDone = (a: Activity) => a.pct >= 100;
-export const isLate = (a: Activity, today: string) => !isDone(a) && isDate(a.finish) && a.finish < today;
-export const shouldHaveStarted = (a: Activity, today: string) => a.pct === 0 && isDate(a.start) && a.start < today && !isLate(a, today);
+/** GC activities carry no progress here, so only your own can be late or not started */
+export const isLate = (a: Activity, today: string) => a.src === "Own" && !isDone(a) && isDate(a.finish) && a.finish < today;
+export const shouldHaveStarted = (a: Activity, today: string) => a.src === "Own" && a.pct === 0 && isDate(a.start) && a.start < today && !isLate(a, today);
 export const overlaps = (a: Activity, from: string, to: string) => isDate(a.start) && a.start <= to && (a.finish || a.start) >= from;
-export const lookahead = (acts: Activity[], from: string, weeks = 3) => {
-  const to = addDays(weekStart(from), weeks * 7 - 1);
+/** Monday the lookahead starts: this week, or next week when printed Friday to Sunday */
+export const lookaheadStart = (today: string) => { const w = dayOfWeek(today); return w === 5 || w === 6 || w === 0 ? addDays(weekStart(today), 7) : weekStart(today); };
+export const lookahead = (acts: Activity[], today: string, weeks = 3) => {
+  const from = lookaheadStart(today);
+  const to = addDays(from, weeks * 7 - 1);
   return acts.filter((a) => !isDone(a) && overlaps(a, from, to)).sort((x, y) => x.start.localeCompare(y.start) || x.name.localeCompare(y.name));
 };
 export const nextCode = (acts: Activity[]) => {

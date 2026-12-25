@@ -32,7 +32,7 @@ export default function InboxPage() {
   const proj = cur?.projectId ? projects.find((p) => p.id === cur.projectId) : undefined;
 
   const logAs = (e: Email, kind: "rfi" | "submittal" | "co" | "task") => {
-    if (!e.projectId) return toast({ title: "Pick a project first", description: "Choose which job this email belongs to." });
+    if (!e.projectId) return toast({ title: "Pick a project first", description: "Choose which project this email belongs to." });
     const prefix = kind === "rfi" ? "RFI-" : kind === "co" ? "COR-" : "";
     const existing = items.filter((i) => i.projectId === e.projectId && i.kind === kind).map((i) => i.number);
     saveItem.mutate({ projectId: e.projectId, kind, number: prefix ? nextNumber(existing, prefix) : "", title: e.subject.replace(/^(re|fw|fwd):\s*/i, ""), status: kind === "co" ? "Pending" : "Open", assignee: e.fromName, dueDate: addDays(kind === "task" ? 2 : 7), createdDate: today(), notes: `From email: ${e.body.slice(0, 400)}`, sourceEmailId: e.id } as any, {
@@ -45,7 +45,7 @@ export default function InboxPage() {
 
   return (
     <>
-      <PageHeader title="Inbox" subtitle="Every email sorted, matched to a job, and turned into action"
+      <PageHeader title="Inbox" subtitle="Every email sorted, matched to a project, and turned into action"
         actions={<Button variant="outline" onClick={() => setAdding(true)} data-testid="button-add-email"><Plus className="h-4 w-4 mr-1" />Add email</Button>} />
       <div className="rounded-lg border bg-card p-4 mb-4 flex flex-wrap items-center gap-3">
         <PlugZap className="h-5 w-5 text-primary" />

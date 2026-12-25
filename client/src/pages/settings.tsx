@@ -75,13 +75,13 @@ export default function SettingsPage() {
       if (error) throw error;
       if (mode === "sample") await loadSampleData();
       await queryClient.invalidateQueries();
-      toast({ title: mode === "blank" ? "Cleared. Ready for your real jobs." : "Sample data loaded" });
+      toast({ title: mode === "blank" ? "Cleared. Ready for your real projects." : "Sample data loaded" });
     } catch (e: any) { toast({ title: "Something went wrong", description: e.message }); }
     setBusy(false);
   };
   const conns = [
-    { icon: Mail, name: "Email (Outlook)", desc: "Sorts every incoming email by job and type, and drafts replies.", status: "Not connected" },
-    { icon: Calculator, name: "Accounting (QuickBooks Online)", desc: "Pulls real job costs and invoices so budgets update themselves.", status: "Not connected" },
+    { icon: Mail, name: "Email (Outlook)", desc: "Sorts every incoming email by project and type, and drafts replies.", status: "Not connected" },
+    { icon: Calculator, name: "Accounting (QuickBooks Online)", desc: "Pulls real project costs and invoices so budgets update themselves.", status: "Not connected" },
     { icon: HardHat, name: "Field time tracking", desc: "Crew hours by cost code feed labor productivity and learning.", status: "Not connected" },
   ];
   return (
@@ -105,7 +105,7 @@ export default function SettingsPage() {
           <h2 className="font-semibold text-sm mb-3">Data</h2>
           <div className="rounded-lg border bg-card p-4 flex flex-wrap items-center gap-4">
             <Database className="h-5 w-5 text-muted-foreground" />
-            <div className="flex-1 min-w-[220px]"><div className="text-sm font-medium">{hasSample ? "You're looking at sample jobs" : "Your workspace"}</div><div className="text-xs text-muted-foreground">Data is saved permanently in your database. Clearing removes projects, emails and bids; your cost library stays.</div></div>
+            <div className="flex-1 min-w-[220px]"><div className="text-sm font-medium">{hasSample ? "You're looking at sample projects" : "Your workspace"}</div><div className="text-xs text-muted-foreground">Data is saved permanently in your database. Clearing removes projects, emails and bids; your cost library stays.</div></div>
             <Button variant="outline" disabled={busy} onClick={() => reset("sample")} data-testid="button-load-sample">Load sample data</Button>
             <Button variant="destructive" disabled={busy} onClick={() => reset("blank")} data-testid="button-clear-sample">Clear and start fresh</Button>
           </div>
