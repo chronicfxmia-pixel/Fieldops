@@ -24,6 +24,8 @@ const Accounting = lazy(() => import("@/pages/accounting"));
 const AccountingRoute = () => <Suspense fallback={<Loading />}><Accounting /></Suspense>;
 const CalendarPage = lazy(() => import("@/pages/calendar"));
 const CalendarRoute = () => <Suspense fallback={<Loading />}><CalendarPage /></Suspense>;
+const SchedulePage = lazy(() => import("@/pages/schedule"));
+const ScheduleRoute = () => <Suspense fallback={<Loading />}><SchedulePage /></Suspense>;
 const Drawings = lazy(() => import("@/pages/drawings"));
 const DrawingsRoute = () => <Suspense fallback={<Loading />}><Drawings /></Suspense>;
 
@@ -40,6 +42,7 @@ function App() {
               <Route path="/inbox" component={InboxPage} />
               <Route path="/projects" component={Projects} />
               <Route path="/calendar" component={CalendarRoute} />
+              <Route path="/schedule" component={ScheduleRoute} />
               <Route path="/accounting" component={AccountingRoute} />
               <Route path="/vendors" component={VendorsRoute} />
               <Route path="/projects/:id/drawings" component={DrawingsRoute} />

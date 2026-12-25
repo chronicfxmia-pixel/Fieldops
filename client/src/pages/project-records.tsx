@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pencil, Plus, Trash2, Printer } from "lucide-react";
 import { useList, useSave, useRemove } from "@/lib/data";
-import { money, fmtDate, today } from "@/lib/calc";
+import { money, fmtDate, today, daysUntil } from "@/lib/calc";
 import { printDoc, esc } from "@/lib/print";
 import { RecordDialog, Empty, Tag, statusTone, type Field } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,8 @@ const l = (name: string, label: string): F => ({ name, label, type: "textarea" }
 
 export const RECORD_KINDS: Record<string, Kind> = {
   delivery: { label: "Deliveries", single: "Delivery", status: "cond", fields: [d("d", "Date"), t("item", "What arrived", true, false), t("tag", "Equipment tag"), n("qty", "Quantity"), t("po", "PO number"), c("cond", "Condition", ["Good", "Damaged", "Short", "Wrong item"]), l("note", "Notes")], hint: "Note damage on the delivery ticket before the driver leaves." },
+  rental: { label: "Rentals", single: "Rental", status: "st", fields: [t("item", "Equipment (lift, crane, generator…)", true, false), t("ven", "Rental company"), t("no", "Contract number"), d("on", "On rent"), d("off", "Planned off rent"), c("st", "Status", ["On rent", "Called off", "Returned"]), t("pickup", "Call-off / pickup number", false), n("rate", "Rate ($)", false), c("per", "Rate per", ["Day", "Week", "4 weeks"]), l("note", "Notes")],
+    hint: "Call it off rent in writing and save the pickup number. Most rental companies stop billing when you call it off, not when they pick it up." },
   inspection: { label: "Inspections", single: "Inspection", status: "st", fields: [t("type", "Inspection", true, false), d("d", "Date"), t("by", "Inspector"), c("st", "Result", ["Scheduled", "Passed", "Failed", "Partial"]), l("note", "Notes / corrections")] },
   safety: { label: "Safety", single: "Safety entry", status: "kind", fields: [d("d", "Date"), c("kind", "Type", ["Toolbox talk", "Near miss", "Incident"]), t("topic", "Topic or what happened", true, false), t("who", "Who attended / involved"), l("note", "Notes")], hint: "Report incidents to the GC and your insurer the same day, in writing." },
   punch: { label: "Punch list", single: "Punch item", status: "st", fields: [t("item", "Item to fix", true, false), t("loc", "Room or area"), t("tag", "Tag"), d("due", "Due"), c("st", "Status", ["Open", "Done"]), l("note", "Notes")] },
@@ -30,6 +32,9 @@ export const RECORD_KINDS: Record<string, Kind> = {
   bill: { label: "Supplier bills", single: "Bill", status: "st", fields: [t("ven", "Vendor"), t("inv", "Invoice number"), d("d", "Invoice date"), d("due", "Due"), n("amt", "Amount ($)"), t("code", "Cost code"), c("st", "Status", ["Open", "Scheduled", "Paid"]), l("note", "Notes")], total: (x) => Number(x.amt || 0) },
   contact: { label: "Contacts", single: "Contact", fields: [t("name", "Name"), c("kind", "Type", ["GC", "Vendor", "Subcontractor", "Engineer", "Inspector", "Owner", "Other"]), t("co", "Company"), t("role", "Role"), t("ph", "Phone"), t("em", "Email")] },
 };
+
+/** Still on rent past the planned off-rent date, or within 2 days of it */
+export const rentalDue = (d: Record<string, any>) => d.st === "On rent" && /^\d{4}-\d{2}-\d{2}/.test(String(d.off ?? "")) ? daysUntil(String(d.off)) : null;
 
 const show = (f: F, v: any) => v === undefined || v === "" ? "—" : f.type === "date" ? fmtDate(v) : String(v);
 

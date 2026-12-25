@@ -3,16 +3,19 @@ import { Link } from "wouter";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useAll, useList } from "@/lib/data";
 import { isOpen, today } from "@/lib/calc";
+import { activitiesOf, isDone } from "@/lib/schedule";
+import { policiesOf } from "@/lib/insurance";
 import { PageHeader, Loading } from "@/components/common";
 import { Button } from "@/components/ui/button";
 
 type Ev = { date: string; label: string; href: string; color: string; group: string };
-const G: Record<string, string> = { Bids: "#e11d48", "RFIs & submittals": "#2563eb", "Change orders": "#d97706", Field: "#16a34a", Purchasing: "#0891b2", Closeout: "#9333ea" };
+const G: Record<string, string> = { Schedule: "#c2410c", Bids: "#e11d48", "RFIs & submittals": "#2563eb", "Change orders": "#d97706", Field: "#16a34a", Purchasing: "#0891b2", Closeout: "#9333ea" };
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export default function CalendarPage() {
   const { projects, items, estimates, pos, isLoading } = useAll();
   const { data: recs } = useList("project-records");
+  const { data: vendors } = useList("vendors");
   const [m, setM] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
   const [off, setOff] = useState<Record<string, boolean>>({});
   const pn = (id: number) => projects.find((p) => p.id === id)?.name ?? "";
@@ -31,9 +34,12 @@ export default function CalendarPage() {
       if (r.kind === "permit" && d.st !== "Closed") add(d.exp, `Permit expires: ${d.type} · ${w}`, h, "Closeout");
       if (r.kind === "warranty") add(d.ends, `Warranty ends: ${d.issue} · ${w}`, h, "Closeout");
     }
+    for (const a of activitiesOf(recs)) if (!isDone(a) && (a.src === "Own" || a.start === a.finish)) add(a.start, `${a.src === "GC" ? "GC: " : "Start: "}${a.name} · ${pn(a.projectId)}`, `/projects/${a.projectId}`, "Schedule");
+    for (const r of recs) if (r.kind === "rental" && r.data?.st === "On rent") add(r.data.off, `Off rent: ${r.data.item} · ${pn(r.projectId)}`, `/projects/${r.projectId}`, "Purchasing");
+    for (const v of vendors) if (v.active !== false) for (const pl of policiesOf(v)) add(pl.exp, `Insurance expires: ${v.name}${pl.type !== "Insurance" ? ` (${pl.type})` : ""}`, "/vendors", "Purchasing");
     for (const p of projects) { add(p.startDate, `Start: ${p.name}`, `/projects/${p.id}`, "Field"); add(p.endDate, `Finish: ${p.name}`, `/projects/${p.id}`, "Closeout"); }
     return e.filter((x) => !off[x.group]);
-  }, [projects, items, estimates, pos, recs, off]);
+  }, [projects, items, estimates, pos, recs, vendors, off]);
   if (isLoading) return <Loading />;
   const start = new Date(m); start.setDate(1 - m.getDay());
   const days = Array.from({ length: 42 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d; });

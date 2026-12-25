@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { AlertTriangle, Clock, FileWarning, Mail, TrendingDown, ArrowRight, Truck, FileSignature } from "lucide-react";
+import { AlertTriangle, Clock, FileWarning, Mail, TrendingDown, ArrowRight, Truck, FileSignature, CalendarRange, ShieldAlert, Wrench } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend } from "recharts";
-import { useAll } from "@/lib/data";
-import { projectMetrics, health, marginText, money, pct, daysUntil, fmtDate, isOpen } from "@/lib/calc";
+import { useAll, useList } from "@/lib/data";
+import { activitiesOf, isLate, risks } from "@/lib/schedule";
+import { recentlyMoved } from "./project-schedule";
+import { rentalDue } from "./project-records";
+import { needsAttention, vendorInsurance } from "@/lib/insurance";
+import { projectMetrics, health, marginText, money, pct, daysUntil, fmtDate, isOpen, today as fmtToday } from "@/lib/calc";
 import { PageHeader, Kpi, Tag, statusTone, Loading, Empty } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { poLate, waiverOpen } from "./project-field";
@@ -13,6 +17,8 @@ const KIND: Record<string, string> = { rfi: "RFI", submittal: "Submittal", co: "
 export default function Dashboard() {
   const { projects, lines, items, apps, emails, pos, waivers, isLoading } = useAll();
   const [showAll, setShowAll] = useState(false);
+  const { data: recs } = useList("project-records");
+  const { data: vendors } = useList("vendors");
   if (isLoading) return <Loading />;
   const active = projects.filter((p) => p.status === "Active" || p.status === "Closeout");
   const rows = active.map((p) => ({ p, m: projectMetrics(p, lines, items, apps) }));
@@ -44,6 +50,23 @@ export default function Dashboard() {
     alerts.push({ icon: Truck, tone: "bad", text: `${po.number || "PO"} · ${po.vendor} delivery late`, sub: `Needed ${fmtDate(po.needBy)} · ${pname(po.projectId)?.name ?? ""}`, href: `/projects/${po.projectId}` });
   const waitingWaivers = waivers.filter((w) => waiverOpen(w) && w.direction === "Incoming" && active.some((p) => p.id === w.projectId));
   if (waitingWaivers.length) alerts.push({ icon: FileSignature, tone: "warn", text: `${waitingWaivers.length} lien waiver${waitingWaivers.length > 1 ? "s" : ""} still owed by subs/suppliers`, sub: "Collect before releasing payment", href: `/projects/${waitingWaivers[0].projectId}` });
+  const t = fmtToday();
+  const isActive = (pid: number) => active.some((p) => p.id === pid);
+  for (const a of activitiesOf(recs).filter((x) => isActive(x.projectId))) {
+    const href = `/projects/${a.projectId}`, where = pname(a.projectId)?.name ?? "";
+    if (isLate(a, t)) alerts.push({ icon: CalendarRange, tone: "bad", text: `Late: ${a.name}`, sub: `${where} · was due ${fmtDate(a.finish)}`, href });
+    if (recentlyMoved(a, t)) alerts.push({ icon: CalendarRange, tone: "warn", text: `GC moved ${a.name} ${a.moved > 0 ? "+" : ""}${a.moved} days`, sub: `${where} · now ${fmtDate(a.start)} to ${fmtDate(a.finish)}`, href });
+    const bad = risks(a, pos, items, t).filter((r) => r.tone === "bad");
+    if (bad.length) alerts.push({ icon: AlertTriangle, tone: "bad", text: `${a.name}: ${bad[0].text}${bad.length > 1 ? ` (+${bad.length - 1} more)` : ""}`, sub: `${where} · starts ${fmtDate(a.start)}`, href });
+  }
+  for (const r of recs.filter((x) => x.kind === "rental" && isActive(x.projectId))) {
+    const d = rentalDue(r.data); if (d === null || d > 2) continue;
+    alerts.push({ icon: Wrench, tone: d < 0 ? "bad" : "warn", text: d < 0 ? `Still on rent: ${r.data.item}` : `Call off rent soon: ${r.data.item}`, sub: `${r.data.ven ? `${r.data.ven} · ` : ""}planned off rent ${fmtDate(r.data.off)} · ${pname(r.projectId)?.name ?? ""}`, href: `/projects/${r.projectId}` });
+  }
+  for (const v of vendors.filter(needsAttention)) {
+    const st = vendorInsurance(v);
+    alerts.push({ icon: ShieldAlert, tone: st.tone === "bad" ? "bad" : "warn", text: `${v.name} insurance ${st.tone === "bad" ? "expired" : "expiring"}`, sub: `${st.policy && st.policy.type !== "Insurance" ? `${st.policy.type} · ` : ""}${st.label}`, href: "/vendors" });
+  }
   if (pendingCO > 0) alerts.push({ icon: AlertTriangle, tone: "warn", text: `${money(pendingCO)} in change orders not yet approved`, sub: "Push for approval before doing the work", href: "/projects" });
 
   alerts.sort((a, b) => Number(b.tone === "bad") - Number(a.tone === "bad"));

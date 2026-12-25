@@ -141,4 +141,5 @@ export type TakeoffItem = { id: number; estimateId: number; name: string; kind: 
 
 export type DrawingSet = { id: number; projectId: number; name: string; issuedDate: string; path: string; pages: number; sheetNames: Record<string, string> };
 export type ProjectRecord = { id: number; projectId: number; kind: string; data: Record<string, any> };
-export type Vendor = { id: number; name: string; trade: string; contact: string; phone: string; email: string; address: string; terms: string; license: string; insuranceExp: string; notes: string; active: boolean };
+export type Vendor = { id: number; name: string; trade: string; contact: string; phone: string; email: string; address: string; terms: string; license: string; insuranceExp: string; notes: string; active: boolean; coi?: Policy[] };
+export type Policy = { type: string; carrier: string; no: string; exp: string; limit: string; ai: string };

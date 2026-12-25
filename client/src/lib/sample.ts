@@ -1,5 +1,6 @@
 import { db } from "./data";
 import { triage } from "@shared/triage";
+import { onWorkday, addWorkdays } from "./schedule";
 
 const d = (offset: number) => {
   const x = new Date();
@@ -103,5 +104,30 @@ export async function loadSampleData() {
     ["Documents", "O&M manuals submitted (bound + PDF)", true], ["Documents", "As-built drawings / redlines submitted", true], ["Testing", "Test, adjust & balance (TAB) report approved", true],
     ["Inspections", "Final mechanical inspection passed (permit closed)", true], ["Turnover", "Owner training completed (sign-in sheet)", false], ["Financial", "Final lien waivers from all subs & suppliers", false], ["Financial", "Retainage billed and collected", false],
   ].map(([category, item, done], n) => ({ projectId: p3.id, category, item, done, dueDate: done ? "" : d(14), notes: "", sort: n })) as any);
+
+  // Schedule: GC activities (gray) with our activities linked to them
+  const w = (off: number) => onWorkday(d(off));
+  const act = (projectId: number, code: string, name: string, s0: number, days: number, o: Record<string, any> = {}) => {
+    const start = w(s0), finish = addWorkdays(start, Math.max(0, days - 1));
+    return { projectId, kind: "activity", data: { code, name, start, finish, crew: 0, pct: 0, src: "Own", preds: "", needs: "", notes: "", area: "", gcId: "", moved: 0, movedOn: "", baseStart: start, baseFinish: finish, ...o } };
+  };
+  const gc = (projectId: number, code: string, name: string, s0: number, days: number, o: Record<string, any> = {}) => act(projectId, code, name, s0, days, { src: "GC", gcId: code, ...o });
+  await db.createMany("project-records", [
+    gc(p1.id, "A2100", "Level 2 framing and top track", -20, 15, { pct: 100 }),
+    gc(p1.id, "A2150", "Level 2 overhead MEP rough-in window", -10, 25, { moved: 3, movedOn: d(-2) }),
+    gc(p1.id, "A2200", "Level 2 ceiling grid", 18, 10),
+    gc(p1.id, "A3000", "Roof dry-in complete", 4, 1),
+    act(p1.id, "M10", "L2 duct mains and hangers", -10, 12, { crew: 6, pct: 70, area: "Level 2", preds: "A2100" }),
+    act(p1.id, "M20", "L2 VAV boxes and branch duct", 0, 10, { crew: 6, pct: 10, area: "Level 2", preds: "M10-2", needs: "25-101-PO-002, 23 31 00-01" }),
+    act(p1.id, "M30", "RTU-3 curb and set", 6, 3, { crew: 4, area: "Roof", preds: "A3000", needs: "RFI-007" }),
+    act(p1.id, "M40", "L2 duct insulation", 9, 8, { crew: 3, area: "Level 2", preds: "M20-3" }),
+    act(p1.id, "M50", "BAS controls rough-in", 12, 10, { crew: 2, preds: "M20", needs: "23 09 00-01" }),
+    gc(p2.id, "B1400", "Wing B ceilings close-in", 8, 10),
+    act(p2.id, "M10", "Wing B rough-in and condensate", -6, 10, { crew: 4, pct: 60, area: "Wing B" }),
+    act(p2.id, "M20", "Wing C rough-in", 4, 10, { crew: 4, area: "Wing C", preds: "M10" }),
+    act(p2.id, "M30", "DOAS unit set", 11, 2, { crew: 5, area: "Roof", needs: "RFI-002, 25-102-PO-001" }),
+    { projectId: p1.id, kind: "rental", data: { item: "19' scissor lift (2)", ven: "Sunbelt Rentals", no: "SB-448120", on: d(-40), off: d(-1), st: "On rent", pickup: "", rate: 950, per: "4 weeks", note: "Level 2 duct" } },
+    { projectId: p1.id, kind: "rental", data: { item: "Boom lift 45'", ven: "United Rentals", no: "UR-77310", on: d(-12), off: d(9), st: "On rent", pickup: "", rate: 1850, per: "4 weeks", note: "RTU work" } },
+  ] as any);
 }
 
