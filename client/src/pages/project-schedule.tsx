@@ -136,7 +136,7 @@ export function ScheduleTab({ project }: { project: Project }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <div className="text-sm text-muted-foreground mr-auto">
-          {acts.length} activities{late ? <span className="text-destructive"> · {late} late</span> : ""}{atRisk ? <span className="text-destructive"> · {atRisk} at risk</span> : ""}{movedN ? <span className="text-warn"> · {movedN} moved by GC</span> : ""}
+          {acts.length} activit{acts.length === 1 ? "y" : "ies"}{late ? <span className="text-destructive"> · {late} late</span> : ""}{atRisk ? <span className="text-destructive"> · {atRisk} at risk</span> : ""}{movedN ? <span className="text-warn"> · {movedN} moved by GC</span> : ""}
         </div>
         <div className="inline-flex rounded-md border p-0.5 text-xs">{(["day", "week"] as const).map((z) => (
           <button key={z} onClick={() => setZoom(z)} className={`px-2.5 py-1 rounded ${zoom === z ? "bg-secondary font-medium" : "text-muted-foreground"}`} data-testid={`button-zoom-${z}`}>{z === "day" ? "Days" : "Weeks"}</button>))}</div>

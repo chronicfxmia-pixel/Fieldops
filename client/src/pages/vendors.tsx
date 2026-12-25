@@ -59,7 +59,7 @@ export default function Vendors() {
         actions={<Button onClick={() => setEdit({ active: true })} data-testid="button-new-vendor"><Plus className="h-4 w-4 mr-1" />New vendor</Button>} />
       <div className="flex items-center gap-2 mb-4">
         <div className="relative flex-1 max-w-sm"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="pl-8" placeholder="Search vendors" value={q} onChange={(e) => setQ(e.target.value)} data-testid="input-search-vendor" /></div>
-        <div className="text-sm text-muted-foreground ml-auto">{vendors.length} vendors</div>
+        <div className="text-sm text-muted-foreground ml-auto">{vendors.length} vendor{vendors.length === 1 ? "" : "s"}</div>
       </div>
       {expiring.length > 0 && <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm" data-testid="banner-insurance">
         <div className="flex items-center gap-2 font-medium mb-1.5"><AlertTriangle className="h-4 w-4" style={{ color: "#d97706" }} />Insurance to update</div>
