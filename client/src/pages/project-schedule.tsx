@@ -92,7 +92,8 @@ export function ScheduleTab({ project }: { project: Project }) {
     let start = String(v.start ?? ""), finish = String(v.finish ?? "") || start;
     if (!name || !isDate(start)) throw new Error("Give it a name and a start date.");
     if (finish < start) [start, finish] = [finish, start];
-    const data = { ...v, name, start, finish, code: String(v.code ?? "").trim(), crew: Number(v.crew || 0), pct: Math.max(0, Math.min(100, Number(v.pct || 0))), src: v.src === "GC" ? "GC" : "Own" };
+    const { id: _id, projectId: _p, ...rest } = v;
+    const data = { ...rest, name, start, finish, code: String(v.code ?? "").trim(), crew: Number(v.crew || 0), pct: Math.max(0, Math.min(100, Number(v.pct || 0))), src: v.src === "GC" ? "GC" : "Own" };
     const isNew = !edit?.id;
     if (isNew) Object.assign(data, { baseStart: start, baseFinish: finish });
     const moved = await saveActivity(recs, project.id, edit?.id, data);
