@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { LogItem, BudgetLine, PayApp } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { RecordsTab, RECORD_KINDS } from "./project-records";
+import { ScheduleTab } from "./project-schedule";
 import { DailyReportsTab, PurchaseOrdersTab, LienWaiversTab, CloseoutTab, poLate, waiverOpen } from "./project-field";
 
 const LOGS = {
@@ -123,7 +124,7 @@ function BudgetTab({ lines, projectId }: { lines: BudgetLine[]; projectId: numbe
         <p className="text-sm text-muted-foreground">Update cost to date, hours and % complete each week. Forecasts and alerts update automatically.</p>
         <Button size="sm" onClick={() => setAdd(true)} data-testid="button-add-budget"><Plus className="h-4 w-4 mr-1" />Add cost code</Button>
       </div>
-      {lines.length === 0 ? <Empty title="No budget yet" body="Add cost codes, or create this job from a won estimate to build the budget automatically." /> : (
+      {lines.length === 0 ? <Empty title="No budget yet" body="Add cost codes, or create this project from a won estimate to build the budget automatically." /> : (
       <div className="rounded-lg border overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground"><tr>{["Code", "Description", "Budget", "Cost to date", "Budget hrs", "Actual hrs", "% done", "Forecast", "Variance", ""].map((h) => <th key={h} className="text-left font-medium px-3 py-2 whitespace-nowrap">{h}</th>)}</tr></thead>
@@ -231,6 +232,7 @@ export default function ProjectDetail() {
       <Tabs defaultValue="budget">
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="budget" data-testid="tab-budget">Budget & costs</TabsTrigger>
+          <TabsTrigger value="schedule" data-testid="tab-schedule">Schedule</TabsTrigger>
           {(Object.keys(LOGS) as Kind[]).map((k) => <TabsTrigger key={k} value={k} data-testid={`tab-${k}`}>{LOGS[k].label}{count(k) > 0 && <span className="ml-1.5 text-xs text-muted-foreground">{count(k)}</span>}</TabsTrigger>)}
           <TabsTrigger value="payapps" data-testid="tab-payapps">Pay apps</TabsTrigger>
           <TabsTrigger value="reports" data-testid="tab-reports">Daily reports</TabsTrigger>
@@ -239,6 +241,7 @@ export default function ProjectDetail() {
           <TabsTrigger value="closeout" data-testid="tab-closeout">Closeout{pClose.length > 0 && <span className="ml-1.5 text-xs text-muted-foreground">{pClose.filter((c) => c.done).length}/{pClose.length}</span>}</TabsTrigger>
           {Object.entries(RECORD_KINDS).map(([k, v]) => <TabsTrigger key={k} value={`r-${k}`} data-testid={`tab-r-${k}`}>{v.label}</TabsTrigger>)}
         </TabsList>
+        <TabsContent value="schedule" className="mt-4"><ScheduleTab project={p} /></TabsContent>
         <TabsContent value="budget" className="mt-4"><BudgetTab lines={lines.filter((l) => l.projectId === p.id)} projectId={p.id} /></TabsContent>
         {(Object.keys(LOGS) as Kind[]).map((k) => <TabsContent key={k} value={k} className="mt-4"><LogTable kind={k} items={pItems} projectId={p.id} projectName={p.name} /></TabsContent>)}
         <TabsContent value="payapps" className="mt-4"><PayAppsTab apps={apps.filter((a) => a.projectId === p.id)} projectId={p.id} contract={m.revised} retainagePct={p.retainagePct} /></TabsContent>

@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { AlertTriangle, Clock, FileWarning, Mail, TrendingDown, ArrowRight, Truck, FileSignature } from "lucide-react";
+import { AlertTriangle, Clock, FileWarning, Mail, TrendingDown, ArrowRight, Truck, FileSignature, CalendarRange, ShieldAlert, Wrench } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend } from "recharts";
-import { useAll } from "@/lib/data";
-import { projectMetrics, health, marginText, money, pct, daysUntil, fmtDate, isOpen } from "@/lib/calc";
+import { useAll, useList } from "@/lib/data";
+import { activitiesOf, isLate, risks } from "@/lib/schedule";
+import { recentlyMoved } from "./project-schedule";
+import { rentalDue } from "./project-records";
+import { needsAttention, vendorInsurance } from "@/lib/insurance";
+import { projectMetrics, health, marginText, money, pct, daysUntil, fmtDate, isOpen, today as fmtToday } from "@/lib/calc";
 import { PageHeader, Kpi, Tag, statusTone, Loading, Empty } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { poLate, waiverOpen } from "./project-field";
@@ -13,6 +17,8 @@ const KIND: Record<string, string> = { rfi: "RFI", submittal: "Submittal", co: "
 export default function Dashboard() {
   const { projects, lines, items, apps, emails, pos, waivers, isLoading } = useAll();
   const [showAll, setShowAll] = useState(false);
+  const { data: recs } = useList("project-records");
+  const { data: vendors } = useList("vendors");
   if (isLoading) return <Loading />;
   const active = projects.filter((p) => p.status === "Active" || p.status === "Closeout");
   const rows = active.map((p) => ({ p, m: projectMetrics(p, lines, items, apps) }));
@@ -44,6 +50,23 @@ export default function Dashboard() {
     alerts.push({ icon: Truck, tone: "bad", text: `${po.number || "PO"} · ${po.vendor} delivery late`, sub: `Needed ${fmtDate(po.needBy)} · ${pname(po.projectId)?.name ?? ""}`, href: `/projects/${po.projectId}` });
   const waitingWaivers = waivers.filter((w) => waiverOpen(w) && w.direction === "Incoming" && active.some((p) => p.id === w.projectId));
   if (waitingWaivers.length) alerts.push({ icon: FileSignature, tone: "warn", text: `${waitingWaivers.length} lien waiver${waitingWaivers.length > 1 ? "s" : ""} still owed by subs/suppliers`, sub: "Collect before releasing payment", href: `/projects/${waitingWaivers[0].projectId}` });
+  const t = fmtToday();
+  const isActive = (pid: number) => active.some((p) => p.id === pid);
+  for (const a of activitiesOf(recs).filter((x) => isActive(x.projectId))) {
+    const href = `/projects/${a.projectId}`, where = pname(a.projectId)?.name ?? "";
+    if (isLate(a, t)) alerts.push({ icon: CalendarRange, tone: "bad", text: `Late: ${a.name}`, sub: `${where} · was due ${fmtDate(a.finish)}`, href });
+    if (recentlyMoved(a, t)) alerts.push({ icon: CalendarRange, tone: "warn", text: `GC moved ${a.name} ${a.moved > 0 ? "+" : ""}${a.moved} days`, sub: `${where} · now ${fmtDate(a.start)} to ${fmtDate(a.finish)}`, href });
+    const bad = risks(a, pos, items, t).filter((r) => r.tone === "bad");
+    if (bad.length) alerts.push({ icon: AlertTriangle, tone: "bad", text: `${a.name}: ${bad[0].text}${bad.length > 1 ? ` (+${bad.length - 1} more)` : ""}`, sub: `${where} · starts ${fmtDate(a.start)}`, href });
+  }
+  for (const r of recs.filter((x) => x.kind === "rental" && isActive(x.projectId))) {
+    const d = rentalDue(r.data); if (d === null || d > 2) continue;
+    alerts.push({ icon: Wrench, tone: d < 0 ? "bad" : "warn", text: d < 0 ? `Still on rent: ${r.data.item}` : `Call off rent soon: ${r.data.item}`, sub: `${r.data.ven ? `${r.data.ven} · ` : ""}planned off rent ${fmtDate(r.data.off)} · ${pname(r.projectId)?.name ?? ""}`, href: `/projects/${r.projectId}` });
+  }
+  for (const v of vendors.filter(needsAttention)) {
+    const st = vendorInsurance(v);
+    alerts.push({ icon: ShieldAlert, tone: st.tone === "bad" ? "bad" : "warn", text: `${v.name} insurance ${st.tone === "bad" ? "expired" : "expiring"}`, sub: `${st.policy && st.policy.type !== "Insurance" ? `${st.policy.type} · ` : ""}${st.label}`, href: "/vendors" });
+  }
   if (pendingCO > 0) alerts.push({ icon: AlertTriangle, tone: "warn", text: `${money(pendingCO)} in change orders not yet approved`, sub: "Push for approval before doing the work", href: "/projects" });
 
   alerts.sort((a, b) => Number(b.tone === "bad") - Number(a.tone === "bad"));
@@ -52,17 +75,17 @@ export default function Dashboard() {
 
   if (!projects.length)
     return (<><PageHeader title="Command center" subtitle={dateStr} />
-      <Empty title="No projects yet" body="Add your first job, or turn a won estimate into a project. Everything here fills in automatically from there." action={<Link href="/projects"><Button data-testid="button-first-project">Add a project</Button></Link>} /></>);
+      <Empty title="No projects yet" body="Add your first project, or turn a won estimate into a project. Everything here fills in automatically from there." action={<Link href="/projects"><Button data-testid="button-first-project">Add a project</Button></Link>} /></>);
 
   return (
     <>
-      <PageHeader title="Command center" subtitle={`${dateStr} · ${active.length} active jobs`} />
+      <PageHeader title="Command center" subtitle={`${dateStr} · ${active.length} active project${active.length === 1 ? "" : "s"}`} />
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
         <Kpi label="Backlog" value={money(backlog, true)} hint="Contract left to perform" />
         <Kpi label="Billed to date" value={money(billed, true)} hint={`of ${money(revised, true)} contract`} />
         {budgeted.length === 0
           ? <Kpi label="Projected profit" value="—" hint="Add a budget to see profit" tone="warn" />
-          : <Kpi label="Projected profit" value={money(profit, true)} hint={`${pct(profit / (budgetedRevised || 1), 1)} margin${noBudget ? ` · ${noBudget} job${noBudget > 1 ? "s" : ""} without budget` : ""}`} tone={profit / (budgetedRevised || 1) < 0.1 ? "warn" : "good"} />}
+          : <Kpi label="Projected profit" value={money(profit, true)} hint={`${pct(profit / (budgetedRevised || 1), 1)} margin${noBudget ? ` · ${noBudget} project${noBudget > 1 ? "s" : ""} without budget` : ""}`} tone={profit / (budgetedRevised || 1) < 0.1 ? "warn" : "good"} />}
         <Kpi label="Overdue items" value={String(overdue.length)} hint={`${soon.length} due this week`} tone={overdue.length ? "bad" : "good"} />
         <Kpi label="Emails to handle" value={String(newMail.length)} hint={`${urgentMail.length} urgent`} tone={urgentMail.length ? "bad" : undefined} />
       </div>
@@ -101,16 +124,16 @@ export default function Dashboard() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="text-xs text-muted-foreground mt-2">If billed trails earned, you're carrying the job with your own cash.</p>
+          <p className="text-xs text-muted-foreground mt-2">If billed trails earned, you're carrying the project with your own cash.</p>
         </section>
       </div>
 
       <section className="rounded-lg border bg-card overflow-hidden mb-6">
-        <div className="px-4 py-3 border-b"><h2 className="font-semibold text-sm">Job health</h2></div>
+        <div className="px-4 py-3 border-b"><h2 className="font-semibold text-sm">Project health</h2></div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground"><tr>
-              {["Job", "Status", "% complete", "Contract", "Projected margin", "Labor vs plan", "Over/under billed", "Open items"].map((h) => <th key={h} className="text-left font-medium px-4 py-2 whitespace-nowrap">{h}</th>)}
+              {["Project", "Status", "% complete", "Contract", "Projected margin", "Labor vs plan", "Over/under billed", "Open items"].map((h) => <th key={h} className="text-left font-medium px-4 py-2 whitespace-nowrap">{h}</th>)}
             </tr></thead>
             <tbody className="divide-y">
               {rows.map(({ p, m }) => { const h = health(m); return (

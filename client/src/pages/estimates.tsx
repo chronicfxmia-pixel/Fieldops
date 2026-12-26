@@ -44,7 +44,7 @@ export function EstimatesList() {
   const pipeline = estimates.filter((e) => e.status === "Draft" || e.status === "Submitted").reduce((s, e) => s + estimateTotals(e).bid, 0);
   return (
     <>
-      <PageHeader title="Estimating" subtitle="Bids built from your labor units and adjusted by your real job history"
+      <PageHeader title="Estimating" subtitle="Bids built from your labor units and adjusted by your real project history"
         actions={<>{emptyDrafts.length > 0 && <Button variant="outline" onClick={clearEmpty} data-testid="button-clear-empty-estimates"><Trash2 className="h-4 w-4 mr-1" />Delete {emptyDrafts.length} empty draft{emptyDrafts.length > 1 ? "s" : ""}</Button>}
           <Button onClick={() => setCreating(true)} data-testid="button-new-estimate"><Plus className="h-4 w-4 mr-1" />New estimate</Button></>} />
       <RecordDialog open={creating} onOpenChange={setCreating} title="New estimate" fields={NEW_ESTIMATE_FIELDS} pending={save.isPending}
@@ -164,9 +164,9 @@ export function EstimateDetail() {
             <Button variant="outline" onClick={() => addLine()} data-testid="button-add-line"><Plus className="h-4 w-4 mr-1" />Blank line</Button>
           </div>
           <div className="rounded-lg border bg-card p-4">
-            <div className="flex items-center gap-2 font-medium text-sm mb-1"><Sparkles className="h-4 w-4 text-primary" />Learned from your jobs</div>
-            {hist.groups.length === 0 ? <p className="text-sm text-muted-foreground">Once jobs report labor hours, this suggests how much to adjust your labor units.</p> : (<>
-              <p className="text-sm text-muted-foreground">Across {hist.jobs} job{hist.jobs === 1 ? "" : "s"}, your crews used <b className="text-foreground">{pct(Math.abs(hist.overall - 1))} {hist.overall >= 1 ? "more" : "fewer"}</b> hours than estimated.</p>
+            <div className="flex items-center gap-2 font-medium text-sm mb-1"><Sparkles className="h-4 w-4 text-primary" />Learned from your projects</div>
+            {hist.groups.length === 0 ? <p className="text-sm text-muted-foreground">Once projects report labor hours, this suggests how much to adjust your labor units.</p> : (<>
+              <p className="text-sm text-muted-foreground">Across {hist.jobs} project{hist.jobs === 1 ? "" : "s"}, your crews used <b className="text-foreground">{pct(Math.abs(hist.overall - 1))} {hist.overall >= 1 ? "more" : "fewer"}</b> hours than estimated.</p>
               <div className="flex flex-wrap items-center gap-2 mt-3">
                 <Button size="sm" variant={factor !== 1 ? "default" : "outline"} onClick={() => setFactor(factor === 1 ? Number(hist.overall.toFixed(2)) : 1)} data-testid="button-apply-factor"><Hammer className="h-4 w-4 mr-1" />{factor === 1 ? `Apply ${hist.overall.toFixed(2)}× labor factor` : "Remove labor factor"}</Button>
                 {factor !== 1 && <span className="text-xs text-muted-foreground">Labor hours adjusted by {factor}×</span>}

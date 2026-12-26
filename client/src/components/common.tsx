@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, FolderKanban, Inbox, Calculator, BookOpen, Settings, CalendarDays, Landmark, Truck, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, FolderKanban, Inbox, Calculator, BookOpen, Settings, CalendarDays, CalendarRange, Landmark, Truck, type LucideIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,7 @@ const NAV: { href: string; label: string; icon: LucideIcon; badge?: "emails" }[]
   { href: "/inbox", label: "Inbox", icon: Inbox, badge: "emails" },
   { href: "/projects", label: "Projects", icon: FolderKanban },
   { href: "/calendar", label: "Calendar", icon: CalendarDays },
+  { href: "/schedule", label: "Schedule", icon: CalendarRange },
   { href: "/accounting", label: "Accounting", icon: Landmark },
   { href: "/vendors", label: "Vendors", icon: Truck },
   { href: "/estimates", label: "Estimating", icon: Calculator },
@@ -108,10 +109,10 @@ export function Tag({ tone = "muted", children, testId }: { tone?: keyof typeof 
   return <span data-testid={testId} className={cn("inline-flex items-center rounded border px-1.5 py-0.5 text-xs font-medium whitespace-nowrap", TONES[tone] ?? TONES.muted)}>{children}</span>;
 }
 export function statusTone(s: string) {
-  if (["Approved", "Answered", "Closed", "Done", "Paid", "Won", "Complete", "On track", "Received", "Invoiced", "Executed"].includes(s)) return "good";
+  if (["Approved", "Answered", "Closed", "Done", "Paid", "Won", "Complete", "On track", "Received", "Invoiced", "Executed", "Returned"].includes(s)) return "good";
   if (["Revise & Resubmit", "Rejected", "Lost", "High", "At risk"].includes(s)) return "bad";
-  if (["Pending", "Submitted", "Watch", "Closeout", "Bidding", "Issued", "Partially received", "Requested", "Needed"].includes(s)) return "warn";
-  if (["Open", "Active", "Draft", "New"].includes(s)) return "info";
+  if (["Pending", "Submitted", "Watch", "Closeout", "Bidding", "Issued", "Partially received", "Requested", "Needed", "On rent"].includes(s)) return "warn";
+  if (["Open", "Active", "Draft", "New", "Called off"].includes(s)) return "info";
   return "muted";
 }
 

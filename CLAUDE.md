@@ -10,6 +10,7 @@ It is the main app. The older single-file Sub Hub app (repo chronicfxmia-pixel/s
 ## Stack
 - React + Vite + TypeScript in `client/`, shared types in `shared/`.
 - Supabase for sign-in, database and file storage. Every table is company-scoped with row level security.
+- Schedule activities, rentals and other project logs live in `project_records` (kind + JSON data), so they need no database changes. Schedule logic is in `client/src/lib/schedule.ts` (tested with node).
 - Database changes go in new numbered files in `supabase/migrations/`. Never edit an old migration. The owner runs new ones in the Supabase SQL Editor.
 - Hosted on Vercel (team don-mechanical, project fieldops). Pushing to `main` deploys live once the repo is linked.
 - `.env` is not committed. Vercel needs VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY set as environment variables.

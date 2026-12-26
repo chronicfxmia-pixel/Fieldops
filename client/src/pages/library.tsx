@@ -19,15 +19,15 @@ export default function Library() {
       <PageHeader title="Cost library" subtitle="Your labor units and material prices. Every estimate draws from here."
         actions={<Button onClick={() => setEdit({ unit: "EA", category: "Piping", hoursPerUnit: 0, materialCost: 0 })} data-testid="button-add-unit"><Plus className="h-4 w-4 mr-1" />Add item</Button>} />
       <section className="rounded-lg border bg-card p-4 mb-6">
-        <div className="flex items-center gap-2 font-semibold text-sm"><Sparkles className="h-4 w-4 text-primary" />What your jobs are teaching you</div>
-        <p className="text-sm text-muted-foreground mt-1 mb-3">Compares hours your crews actually used against hours earned on jobs at least 20% complete. More jobs means better numbers.</p>
+        <div className="flex items-center gap-2 font-semibold text-sm"><Sparkles className="h-4 w-4 text-primary" />What your projects are teaching you</div>
+        <p className="text-sm text-muted-foreground mt-1 mb-3">Compares hours your crews actually used against hours earned on projects at least 20% complete. More projects means better numbers.</p>
         {hist.groups.length === 0 ? <p className="text-sm text-muted-foreground">No labor history yet.</p> : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {hist.groups.map((g) => (
               <div key={g.group} className="rounded-md border p-3" data-testid={`card-history-${g.group}`}>
                 <div className="text-xs text-muted-foreground">{g.group}</div>
                 <div className={`text-lg font-semibold tabular ${g.factor > 1.05 ? "text-destructive" : g.factor < 0.97 ? "text-good" : ""}`}>{g.factor.toFixed(2)}×</div>
-                <div className="text-xs text-muted-foreground">{Math.round(g.actual)} actual vs {Math.round(g.earned)} planned hrs · {g.jobs} job{g.jobs === 1 ? "" : "s"}</div>
+                <div className="text-xs text-muted-foreground">{Math.round(g.actual)} actual vs {Math.round(g.earned)} planned hrs · {g.jobs} project{g.jobs === 1 ? "" : "s"}</div>
                 <div className="text-xs mt-1">{g.factor > 1.03 ? `Raise these units ~${pct(g.factor - 1)}` : g.factor < 0.97 ? `Room to sharpen ~${pct(1 - g.factor)}` : "Units are accurate"}</div>
               </div>))}
           </div>)}
